@@ -78,3 +78,31 @@ Issues should describe the endpoint/source, reproduction, expected behavior and
 acceptance criteria. PRs should state the root cause, validation commands/results,
 contract changes and remaining limitations. Check existing work for overlap.
 Use focused Conventional Commits and preserve Husky hooks.
+
+## Worker validation candidate
+
+On a push to `dev` or a manual dispatch from that branch, `release-candidate.yml`
+checks out the event SHA, runs the checks and build, and bundles the Worker with
+Wrangler in dry-run mode. It smoke-tests the bundled module with upstream fetch
+disabled. The workflow has read-only repository access and no deployment token.
+It does not replace CI or the separate Cloudflare deployment workflow.
+
+The Actions artifact `candidate-<sha>-<run_id>-<run_attempt>` contains only
+`candidate.json` and `candidate.tar.gz`. The latter contains the ES module
+`worker.mjs`. Account settings, routes, source maps and environment bindings stay
+outside the archive. A future release consumer must validate the run and its
+successful checks independently, match all metadata against that trusted run,
+and verify SHA-256 over the inner tarball before using the exact module without
+rebundling. Use the reviewed compatibility date and target-specific bindings.
+The metadata identifies the intended validation gate. It cannot authorize a
+release or establish owner approval.
+
+To reproduce the packaging smoke check on a clean checkout after `pnpm check`
+and `pnpm build`, use Node 24, GNU tar, gzip, jq and sha256sum on Linux.
+Synthetic run IDs below are local test values only.
+
+```sh
+RUNNER_TEMP="$(mktemp -d)" GITHUB_REPOSITORY=CristianNichifor/romania-budget-dashboard-bff \
+GITHUB_REF=refs/heads/dev GITHUB_SHA="$(git rev-parse HEAD)" \
+GITHUB_RUN_ID=1 GITHUB_RUN_ATTEMPT=1 bash scripts/package-candidate.sh
+```
