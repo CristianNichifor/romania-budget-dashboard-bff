@@ -1,7 +1,7 @@
 # Build stage: install deps and compile TypeScript to dist/.
 FROM node:22-alpine AS build
 
-ARG PNPM_VERSION=12.3.4
+ARG PNPM_VERSION=12.10.0
 
 ENV HUSKY=0
 RUN npm install -g pnpm@${PNPM_VERSION}
@@ -16,7 +16,7 @@ RUN pnpm build
 # Runtime stage: production dependencies only + compiled output.
 FROM node:22-alpine AS runtime
 
-ARG PNPM_VERSION=12.3.4
+ARG PNPM_VERSION=12.10.0
 
 ENV NODE_ENV=production \
     HUSKY=0 \
