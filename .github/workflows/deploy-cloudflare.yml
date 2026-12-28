@@ -11,13 +11,26 @@ on:
 
 permissions:
   contents: read
-  id-token: write # the broker reads this job's GitHub OIDC token
 
 jobs:
   verify:
+    if: >-
+      github.repository == 'CristianNichifor/romania-budget-dashboard-bff' &&
+      ((github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev'))
     runs-on: ubuntu-latest
     steps:
+      # Actions expression string comparisons ignore case.
+      - name: Require exact deployment ref
+        run: |
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            push:refs/heads/main|push:refs/heads/dev|workflow_dispatch:refs/heads/dev) ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -31,9 +44,16 @@ jobs:
 
   deploy:
     needs: verify
+    if: needs.verify.result == 'success'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
