@@ -106,3 +106,9 @@ RUNNER_TEMP="$(mktemp -d)" GITHUB_REPOSITORY=CristianNichifor/romania-budget-das
 GITHUB_REF=refs/heads/dev GITHUB_SHA="$(git rev-parse HEAD)" \
 GITHUB_RUN_ID=1 GITHUB_RUN_ATTEMPT=1 bash scripts/package-candidate.sh
 ```
+
+The separate existing deployment workflow accepts pushes to `dev` and `main`
+and manual dispatches on `dev` only. Only the deployment job receives OIDC
+access after verification succeeds. A `main` push still deploys production
+during the transition. The candidate workflow does not enforce hardware
+approval, change branch protection or replace the existing deployment path.
