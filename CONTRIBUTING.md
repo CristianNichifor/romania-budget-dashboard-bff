@@ -6,7 +6,7 @@ Cloudflare credentials and releases belong to maintainers.
 
 ## Local setup (no credentials)
 
-Use Node 24 (`.nvmrc`) and pnpm `12.3.4` as pinned in `package.json`. Install public
+Use Node 24 (`.nvmrc`) and pnpm `12.10.0` as pinned in `package.json`. Install public
 packages without a private handbook, 1Password or deployment credentials. If your
 personal npm config requires a token, use
 `npm_config_userconfig=/dev/null pnpm install --frozen-lockfile`.

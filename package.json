@@ -4,7 +4,7 @@
   "description": "BFF for the Romanian citizen budget dashboard — aggregates budget (Open Budget), Eurostat, ECB and INS context",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=20.19.0",
     "pnpm": ">=10.0.0"
